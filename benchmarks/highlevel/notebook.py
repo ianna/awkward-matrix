@@ -1,6 +1,10 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["marimo==0.25.2", "plotly==7.1.0"]
+# dependencies = [
+#     "marimo==0.25.2",
+#     "packaging==26.3",
+#     "plotly==7.1.0",
+# ]
 # ///
 import marimo
 
