@@ -699,3 +699,9 @@ JUnit files. The old baseline's known jagged bounds error mismatch remains
 visible in the public report; inspect candidate parity separately. A successful
 batch exit alone does not mean the performance review gate passed. Avoid other
 jobs installing into the shared Conda environment while this job runs.
+
+## Independent spreadadvanced follow-up
+
+See [SPREADADVANCED.md](SPREADADVANCED.md) for isolated host/stream timing,
+prepared-operation host profiles, allocation passes and Nsight launch geometry.
+This follow-up does not claim the existing host regression is resolved.
