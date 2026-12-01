@@ -30,6 +30,33 @@ trace CUDA. Use an otherwise idle GPU. Workflow concurrency serializes its own
 runs, but does not exclude unrelated GPU jobs. The workflow must be merged into awkward-matrix’s default branch before normal
 manual dispatch is possible, and a self-hosted GPU runner must be registered.
 
+## Locked Linux environments
+
+The committed `pixi.lock` resolves both `linux-64` (Della/x86_64) and
+`linux-aarch64` (Grace), with separate `cuda12` and `cuda13` environments.
+Both use Python 3.13, CuPy >=14, CCCL Python >=1.3.0,
+`numba-cuda-mlir>=0.5.2,!=0.5.3,<0.7`, and NumPy <2.5. The NumPy ceiling
+avoids the removed `numpy.row_stack` API used by the locked Numba CUDA stack.
+The default CPU and notebook environments also support Linux aarch64; their
+macOS platforms remain available. CUDA environments are Linux-only.
+
+From the harness repository on a GPU node, using Pixi 0.69.0:
+
+```bash
+pixi install --locked -e cuda12    # Della CUDA 12 environment
+pixi shell -e cuda12
+# Alternatively: pixi install --locked -e cuda13; pixi shell -e cuda13
+python -c 'import cupy; cupy.show_config()'
+```
+
+Prepare/download packages on a login node if compute nodes cannot access the
+network. Nsight Systems and a compatible NVIDIA driver are external prerequisites.
+The workflow installs and activates the locked `cuda13` environment on the
+runner's architecture. Do not mix a system CUDA toolkit's headers with the
+selected environment's NVRTC/runtime; check `cupy.show_config()` before measuring.
+A resolved lock is not evidence of GPU execution: validate parity and record the
+runtime, driver and GPU on each target machine before interpreting timings.
+
 For local execution, keep this harness at a fixed absolute location outside
 both checkouts. Install the existing GPU development dependencies and PyYAML.
 Activate the **same environment** for both runs:
