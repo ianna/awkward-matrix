@@ -1,0 +1,293 @@
+{
+  "awkward": "/private/tmp/awkward-4597-main/src/awkward/__init__.py",
+  "cpp": "/private/tmp/pr4597-main-native/awkward_cpp/__init__.py",
+  "results": {
+    "public:sort:32:8:origin0": {
+      "median_us": 23.9425,
+      "samples_us": [
+        25.71584,
+        23.1775,
+        23.9425,
+        24.07334,
+        22.42832,
+        24.705,
+        33.43918,
+        23.2125,
+        22.6325
+      ]
+    },
+    "kernel:sort:32:8:origin0": {
+      "median_us": 4.03332,
+      "samples_us": [
+        3.945,
+        4.1958400000000005,
+        3.77418,
+        4.14666,
+        4.02168,
+        4.65,
+        4.12418,
+        4.0258400000000005,
+        4.03332
+      ]
+    },
+    "public:argsort:32:8:origin0": {
+      "median_us": 23.87666,
+      "samples_us": [
+        25.4025,
+        37.7225,
+        22.68582,
+        23.87666,
+        21.82918,
+        23.29168,
+        22.35668,
+        27.64916,
+        26.09666
+      ]
+    },
+    "kernel:argsort:32:8:origin0": {
+      "median_us": 3.90584,
+      "samples_us": [
+        4.28334,
+        3.86334,
+        4.26082,
+        3.53918,
+        3.62416,
+        3.58584,
+        3.95,
+        4.0075,
+        3.90584
+      ]
+    },
+    "public:sort:32:8:origin2": {
+      "median_us": 25.69168,
+      "samples_us": [
+        26.01584,
+        25.62832,
+        25.69168,
+        29.43334,
+        28.725,
+        30.66416,
+        25.3925,
+        25.1525,
+        25.66582
+      ]
+    },
+    "kernel:sort:32:8:origin2": {
+      "error": "offsets[0] must be zero (in compiled code: https://github.com/scikit-hep/awkward/blob/awkward-cpp-59/awkward-cpp/src/cpu-kernels/awkward_sort.cpp#L23)"
+    },
+    "public:argsort:32:8:origin2": {
+      "median_us": 26.76166,
+      "samples_us": [
+        35.23334,
+        26.57082,
+        25.34332,
+        25.52,
+        26.73834,
+        28.355,
+        30.885,
+        26.96416,
+        26.76166
+      ]
+    },
+    "kernel:argsort:32:8:origin2": {
+      "error": "offsets[0] must be zero (in compiled code: https://github.com/scikit-hep/awkward/blob/awkward-cpp-59/awkward-cpp/src/cpu-kernels/awkward_argsort.cpp#L23)"
+    },
+    "public:sort:4096:8:origin0": {
+      "median_us": 119.75,
+      "samples_us": [
+        114.16669999999999,
+        161.0125,
+        147.41670000000002,
+        117.95,
+        126.2291,
+        116.0084,
+        119.5292,
+        119.75,
+        137.9042
+      ]
+    },
+    "kernel:sort:4096:8:origin0": {
+      "median_us": 101.2584,
+      "samples_us": [
+        107.5,
+        109.8834,
+        101.2584,
+        98.1375,
+        101.14580000000001,
+        106.4458,
+        143.725,
+        74.64580000000001,
+        86.1791
+      ]
+    },
+    "public:argsort:4096:8:origin0": {
+      "median_us": 120.175,
+      "samples_us": [
+        120.4708,
+        120.175,
+        118.1625,
+        124.8792,
+        177.62920000000003,
+        99.97919999999999,
+        97.0875,
+        96.18339999999999,
+        151.0875
+      ]
+    },
+    "kernel:argsort:4096:8:origin0": {
+      "median_us": 72.0,
+      "samples_us": [
+        127.5625,
+        83.2375,
+        70.8417,
+        80.175,
+        69.6375,
+        69.0167,
+        74.0084,
+        72.0,
+        70.5125
+      ]
+    },
+    "public:sort:4096:8:origin2": {
+      "median_us": 114.6375,
+      "samples_us": [
+        136.2041,
+        162.73329999999999,
+        108.3041,
+        108.4292,
+        112.55,
+        111.6167,
+        114.6375,
+        212.29170000000002,
+        134.3875
+      ]
+    },
+    "kernel:sort:4096:8:origin2": {
+      "error": "offsets[0] must be zero (in compiled code: https://github.com/scikit-hep/awkward/blob/awkward-cpp-59/awkward-cpp/src/cpu-kernels/awkward_sort.cpp#L23)"
+    },
+    "public:argsort:4096:8:origin2": {
+      "median_us": 129.7292,
+      "samples_us": [
+        177.9084,
+        220.2959,
+        145.49579999999997,
+        129.7292,
+        115.75,
+        122.69160000000001,
+        118.4291,
+        174.6875,
+        120.0042
+      ]
+    },
+    "kernel:argsort:4096:8:origin2": {
+      "error": "offsets[0] must be zero (in compiled code: https://github.com/scikit-hep/awkward/blob/awkward-cpp-59/awkward-cpp/src/cpu-kernels/awkward_argsort.cpp#L23)"
+    },
+    "public:sort:32:4096:origin0": {
+      "median_us": 3910.8333,
+      "samples_us": [
+        4187.7459,
+        4186.9167,
+        4017.1084,
+        3851.0708,
+        3911.0791,
+        3823.8667,
+        3810.0625,
+        3827.6375,
+        3910.8333
+      ]
+    },
+    "kernel:sort:32:4096:origin0": {
+      "median_us": 3985.8375,
+      "samples_us": [
+        3795.1083,
+        3976.5875,
+        4060.7417,
+        4055.1292000000003,
+        4013.9875,
+        3933.975,
+        3859.2875,
+        3985.8375,
+        4038.9334
+      ]
+    },
+    "public:argsort:32:4096:origin0": {
+      "median_us": 4153.9709,
+      "samples_us": [
+        4203.8792,
+        4641.3333,
+        4203.2916,
+        4215.1292,
+        3980.6791000000003,
+        3915.825,
+        4153.9709,
+        4013.4792,
+        3940.9041
+      ]
+    },
+    "kernel:argsort:32:4096:origin0": {
+      "median_us": 3900.1792,
+      "samples_us": [
+        3892.9042000000004,
+        3900.1792,
+        3813.7667,
+        3993.7541,
+        3822.4833,
+        3901.3583,
+        3948.1166000000003,
+        3907.3875,
+        3863.6167
+      ]
+    },
+    "public:sort:32:4096:origin2": {
+      "median_us": 4024.4583,
+      "samples_us": [
+        3970.2125,
+        4055.0,
+        4037.45,
+        4084.6292000000003,
+        3988.2792000000004,
+        4120.15,
+        4017.85,
+        3998.2542000000003,
+        4024.4583
+      ]
+    },
+    "kernel:sort:32:4096:origin2": {
+      "error": "offsets[0] must be zero (in compiled code: https://github.com/scikit-hep/awkward/blob/awkward-cpp-59/awkward-cpp/src/cpu-kernels/awkward_sort.cpp#L23)"
+    },
+    "public:argsort:32:4096:origin2": {
+      "median_us": 4014.6084,
+      "samples_us": [
+        3896.7875,
+        4003.9082999999996,
+        4014.6084,
+        4083.1917000000003,
+        4098.0208,
+        4071.1667,
+        3921.1917000000003,
+        4122.7917,
+        3886.6333
+      ]
+    },
+    "kernel:argsort:32:4096:origin2": {
+      "error": "offsets[0] must be zero (in compiled code: https://github.com/scikit-hep/awkward/blob/awkward-cpp-59/awkward-cpp/src/cpu-kernels/awkward_argsort.cpp#L23)"
+    },
+    "public:is_unique:small:origin0": {
+      "median_us": 24.1075,
+      "samples_us": [
+        24.6925,
+        22.11582,
+        21.92166,
+        22.52332,
+        24.1075,
+        30.578319999999998,
+        25.94418,
+        24.59332,
+        21.945
+      ]
+    },
+    "public:is_unique:small:origin2": {
+      "error": "offsets[0] must be zero (in compiled code: https://github.com/scikit-hep/awkward/blob/awkward-cpp-59/awkward-cpp/src/cpu-kernels/awkward_sort.cpp#L23)"
+    }
+  }
+}
