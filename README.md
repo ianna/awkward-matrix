@@ -16,6 +16,7 @@ results. Benchmark tooling alone does not establish a speedup or backend parity.
 - [Kernel migrations and completed public operations](benchmarks/cuda_migrations/README.md)
 - [Selectable CPU/RawKernel/compute parity matrix](benchmarks/cuda_matrix/README.md)
 - [Della workflow, startup, cache and persistent-worker harnesses](benchmarks/cuda_workflows/README.md)
+- [Segment-size dispatch hints for CUDA reductions](benchmarks/cuda_segment_hints/README.md)
 - [Standalone cuda.compute dispatch reproducer](reproducers/README.md)
 
 ## Explore release benchmarks in Marimo
