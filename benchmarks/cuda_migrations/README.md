@@ -699,3 +699,10 @@ JUnit files. The old baseline's known jagged bounds error mismatch remains
 visible in the public report; inspect candidate parity separately. A successful
 batch exit alone does not mean the performance review gate passed. Avoid other
 jobs installing into the shared Conda environment while this job runs.
+
+## Sort-offset regression follow-up
+
+The [sort-offset-origin harness and evidence](sort_offset_origin/README.md)
+preserve Awkward #4597's isolated sort/argsort comparisons and separate
+profiles. Correctness differences from valid nonzero offsets are reported
+separately from completed-call timings.
