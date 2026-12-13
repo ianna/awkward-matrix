@@ -148,8 +148,6 @@ def main(argv=None):
     parser.add_argument("--output", type=Path, required=True, help="output directory")
     args = parser.parse_args(argv)
     targets = [*args.releases, *(["main"] if args.include_main else [])]
-    if len(targets) < 2:
-        parser.error("select at least two targets")
     if args.baseline is not None and args.baseline not in targets:
         parser.error("the baseline must be a selected target")
     if min(args.timing_batches, args.memory_repeats) < 1:
