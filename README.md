@@ -39,6 +39,20 @@ checks, measurement method, and how to reproduce a run.
 
 ## Run release benchmarks on demand
 
+For a complete release run, select **Full Awkward release benchmarks** in
+GitHub Actions and choose **Run workflow**. Enter the PyPI release, such as
+`2.15.0`, and optionally a baseline release. This runs the full high-level API
+inventory at small, medium, and large fixture sizes with repeated runtime and
+RSS measurements. Optional dependencies and CUDA cases report their availability
+in this CPU workflow.
+
+The run summary links to an artifact containing `measurements.json`,
+`comparison.html`, `comparisons.csv`, and the run log, retained for 90 days.
+A baseline enables release comparisons. For a single release, the report shows
+absolute measurements. Download and extract the artifact, then load its
+`measurements.json` in the Marimo notebook.
+
+
 In GitHub Actions, select **High-level Awkward benchmarks** and choose **Run
 workflow**. The default compares Awkward 2.15.0 with the current upstream
 `main` commit using five representative cases at all three fixture sizes.

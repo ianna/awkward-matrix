@@ -310,8 +310,6 @@ def main(argv=None):
     args = parser.parse_args(argv)
     args.size = list(dict.fromkeys(args.size or FIXTURE_SIZES))
     args.case = args.case or ["*"]
-    if len(args.python) < 2:
-        parser.error("provide at least two release interpreters")
     if (
         min(
             *args.size,

@@ -59,7 +59,8 @@ def test_cli_uses_three_fixture_sizes_by_default(monkeypatch, tmp_path):
     ]
     assert measure.main(arguments) == 0
     assert measure.main([*arguments, "--size", "128"]) == 0
-    assert sizes == [[32, 1024, 32768], [128]]
+    assert measure.main(["--python", "one", "--output", str(tmp_path / "single")]) == 0
+    assert sizes == [[32, 1024, 32768], [128], [32, 1024, 32768]]
 
 
 def test_main_keeps_its_identity_when_package_version_matches(monkeypatch, tmp_path):
@@ -115,3 +116,19 @@ def test_measure_case_keeps_independent_batches(monkeypatch):
     assert row["timing"]["median_ns"] == 12.5
     assert len(row["timing"]["batches"]) == 3
     assert len(row["memory"]) == 5
+
+
+def test_release_runner_accepts_single_release(monkeypatch, tmp_path):
+    from benchmarks.highlevel import run as runner
+
+    selected = []
+    monkeypatch.setattr(
+        runner, "run", lambda args: selected.append(args) or 0
+    )
+    assert runner.main([
+        "--releases", "2.15.0", "--no-include-main", "--profile", "full",
+        "--output", str(tmp_path),
+    ]) == 0
+    assert selected[0].releases == ["2.15.0"]
+    assert selected[0].include_main is False
+    assert selected[0].profile == "full"
