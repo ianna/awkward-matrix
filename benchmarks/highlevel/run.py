@@ -17,9 +17,7 @@ from .report import build_comparison, render_html
 from .summary import write_comparisons
 
 UPSTREAM = "https://github.com/scikit-hep/awkward.git"
-# NumPy 1.x also supports Awkward 2.6, which cannot import with NumPy 2.
 DEPENDENCIES = (
-    "numpy==1.26.4",
     "packaging==26.3",
     "fsspec==2026.9.0",
     "pyarrow==20.0.0",
@@ -41,7 +39,7 @@ def release_list(value):
     return releases
 
 
-def create_environment(directory, *packages):
+def create_environment(directory, *packages, numpy_version="1.26.4"):
     subprocess.run(
         ["uv", "venv", "--python", sys.executable, str(directory)], check=True
     )
@@ -53,6 +51,7 @@ def create_environment(directory, *packages):
             "install",
             "--python",
             str(interpreter),
+            f"numpy=={numpy_version}",
             *DEPENDENCIES,
             *packages,
         ],
@@ -78,7 +77,15 @@ def run(args):
     with TemporaryDirectory(prefix="awkward-matrix-run-") as temporary:
         root = Path(temporary)
         args.python = [
-            create_environment(root / version, f"awkward=={version}")
+            create_environment(
+                root / version,
+                f"awkward=={version}",
+                # 2.16 requires NumPy 2. Older releases retain their original pin.
+                numpy_version=(
+                    "2.2.6" if tuple(map(int, version.split("."))) >= (2, 16, 0)
+                    else "1.26.4"
+                ),
+            )
             for version in args.releases
         ]
         args.main_commit = None
