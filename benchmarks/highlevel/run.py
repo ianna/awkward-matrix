@@ -39,6 +39,21 @@ def release_list(value):
     return releases
 
 
+
+def numpy_pins(releases):
+    versions = {release: tuple(map(int, release.split("."))) for release in releases}
+    shared_pin = (
+        "2.2.6" if any(version >= (2, 16, 0) for version in versions.values())
+        else "1.26.4"
+    )
+    # Awkward 2.6 cannot import with NumPy 2. Cross-environment percentages
+    # remain unavailable for that legacy target.
+    return {
+        release: "1.26.4" if version < (2, 7, 0) else shared_pin
+        for release, version in versions.items()
+    }
+
+
 def create_environment(directory, *packages, numpy_version="1.26.4"):
     subprocess.run(
         ["uv", "venv", "--python", sys.executable, str(directory)], check=True
@@ -76,15 +91,12 @@ def run(args):
 
     with TemporaryDirectory(prefix="awkward-matrix-run-") as temporary:
         root = Path(temporary)
+        pins = numpy_pins(args.releases)
         args.python = [
             create_environment(
                 root / version,
                 f"awkward=={version}",
-                # 2.16 requires NumPy 2. Older releases retain their original pin.
-                numpy_version=(
-                    "2.2.6" if tuple(map(int, version.split("."))) >= (2, 16, 0)
-                    else "1.26.4"
-                ),
+                numpy_version=pins[version],
             )
             for version in args.releases
         ]

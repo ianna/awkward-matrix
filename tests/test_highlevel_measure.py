@@ -144,3 +144,17 @@ def test_environment_uses_selected_numpy_pin(monkeypatch, tmp_path):
     assert "numpy==1.26.4" not in commands[-1]
     runner.create_environment(tmp_path / "old", "awkward==2.6.0")
     assert "numpy==1.26.4" in commands[-1]
+
+
+def test_release_comparison_uses_matching_numpy():
+    from benchmarks.highlevel.run import numpy_pins
+
+    assert numpy_pins(["2.15.0", "2.16.0"]) == {
+        "2.15.0": "2.2.6", "2.16.0": "2.2.6"
+    }
+    assert numpy_pins(["2.14.0", "2.15.0"]) == {
+        "2.14.0": "1.26.4", "2.15.0": "1.26.4"
+    }
+    assert numpy_pins(["2.6.0", "2.15.0", "2.16.0"]) == {
+        "2.6.0": "1.26.4", "2.15.0": "2.2.6", "2.16.0": "2.2.6"
+    }
