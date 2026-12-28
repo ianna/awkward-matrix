@@ -66,19 +66,29 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
+def _(mo, repository):
+    _runs = {
+        "2.15.0 to 2.16.0 (CI, NumPy 2)": "results/highlevel/2.15.0-2.16.0/measurements.json",
+        "2.6.0 to 2.15.0 (historical)": "results/highlevel/2.6.0-2.15.0/measurements.json",
+        "2.14.0 to 2.15.0": "results/highlevel/2.14.0-2.15.0/measurements.json",
+    }
+    _available = {
+        label: path for label, path in _runs.items()
+        if (repository / path).is_file()
+    }
+    saved_run = mo.ui.dropdown(
+        _available, value=next(iter(_available), None), label="Saved benchmark run"
+    )
     upload = mo.ui.file(filetypes=[".json"], label="Open measurement JSON")
-    upload
-    return (upload,)
+    mo.hstack([saved_run, upload], justify="start", wrap=True)
+    return saved_run, upload
 
 
 @app.cell
-def _(Path, build_comparison, json, mo, repository, upload):
-    _default = repository / Path("results/highlevel/2.6.0-2.15.0/measurements.json")
-    if not _default.is_file():
-        _default = repository / Path(
-            "results/highlevel/2.14.0-2.15.0/measurements.json"
-        )
+def _(Path, build_comparison, json, mo, repository, saved_run, upload):
+    _default = repository / (
+        saved_run.value or "results/highlevel/2.15.0-2.16.0/measurements.json"
+    )
     _path = Path(mo.cli_args().get("measurements", str(_default)))
     source_name = upload.name() if upload.value else str(_path)
     try:

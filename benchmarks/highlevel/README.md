@@ -124,7 +124,12 @@ size, and metric, then switch between improved and degraded operations. The
 table ranks the largest changes first and defaults to a 5% minimum absolute
 change. Select a row to open that operation and fixture size in the plots.
 
-The saved comparison covers 2.6.0, the first release of each minor version from
+The notebook opens the paired 2.15.0 and 2.16.0 CI comparison by default.
+Both releases use NumPy 2.2.6 and matching dependency versions on the same runner.
+Choose **Saved benchmark run** to open the historical results, or upload another
+measurement JSON file.
+
+The historical saved comparison covers 2.6.0, the first release of each minor version from
 2.8 through 2.15, and 2.9.1 at all three fixture sizes. It uses 2.14.0 as the
 default baseline.
 Awkward 2.6.0 requires the NumPy 1.x environment used for its measurements.
@@ -143,8 +148,10 @@ and measures them sequentially on one machine. If selected, it clones
 `scikit-hep/awkward` at `main`, builds the Python and native packages from the
 same checkout, and records the exact commit in the results. Local source
 builds require Git and a C++ compiler. The default dependency set uses
-NumPy 1.26.4 to support Awkward 2.6.0 and records the resolved versions for
-each target. Cases that require other optional dependencies remain visible
+NumPy 1.26.4 for older release comparisons. When a selected release requires
+NumPy 2 (2.16.0 onward), compatible releases in the same run use NumPy 2.2.6.
+Awkward 2.6 retains NumPy 1.26.4, and cross-environment percentages remain
+unavailable. The runner records the resolved versions for each target. Cases that require other optional dependencies remain visible
 as unavailable.
 
 ```bash

@@ -1,0 +1,48 @@
+✨ Pixi task (benchmark in default): python -m benchmarks.highlevel.run --releases 2.15.0,2.16.0 --no-include-main --profile full --output results/highlevel/release-ci --baseline 2.15.0
+Using CPython 3.12.16 interpreter at: .pixi/envs/default/bin/python
+Creating virtual environment at: /tmp/awkward-matrix-run-2azkr8s9/2.15.0
+Activate with: /tmp/awkward-matrix-run-2azkr8s9/2.15.0/bin/activate
+Using Python 3.12.16 environment at: /tmp/awkward-matrix-run-2azkr8s9/2.15.0
+Resolved 12 packages in 257ms
+Downloading pandas (11.8MiB)
+Downloading numpy (15.8MiB)
+Downloading fastavro (3.5MiB)
+Downloading pyarrow (40.3MiB)
+ Downloaded fastavro
+ Downloaded numpy
+ Downloaded pyarrow
+ Downloaded pandas
+Prepared 12 packages in 805ms
+Installed 12 packages in 17ms
+ + awkward==2.15.0
+ + awkward-cpp==58
+ + fastavro==1.13.1
+ + fsspec==2026.9.0
+ + numpy==2.2.6
+ + packaging==26.3
+ + pandas==2.3.3
+ + pyarrow==20.0.0
+ + python-dateutil==4.0.0
+ + pytz==2026.6
+ + safetensors==0.8.0
+ + tzdata==2026.6
+Using CPython 3.12.16 interpreter at: .pixi/envs/default/bin/python
+Creating virtual environment at: /tmp/awkward-matrix-run-2azkr8s9/2.16.0
+Activate with: /tmp/awkward-matrix-run-2azkr8s9/2.16.0/bin/activate
+Using Python 3.12.16 environment at: /tmp/awkward-matrix-run-2azkr8s9/2.16.0
+Resolved 12 packages in 59ms
+Prepared 2 packages in 62ms
+Installed 12 packages in 14ms
+ + awkward==2.16.0
+ + awkward-cpp==60
+ + fastavro==1.13.1
+ + fsspec==2026.9.0
+ + numpy==2.2.6
+ + packaging==26.3
+ + pandas==2.3.3
+ + pyarrow==20.0.0
+ + python-dateutil==4.0.0
+ + pytz==2026.6
+ + safetensors==0.8.0
+ + tzdata==2026.6
+Saved results/highlevel/release-ci/measurements.json, results/highlevel/release-ci/comparison.html, and results/highlevel/release-ci/comparisons.csv
