@@ -166,11 +166,54 @@ def function_hash(file, line):
     return source_hashes(file).get(line)
 
 
+def baseline_definitions(ak):
+    import inspect
+    import textwrap
+    from importlib.metadata import distribution
+
+    return {
+        "source_release": ak.__version__,
+        "source_license": distribution("awkward").read_text("licenses/LICENSE"),
+        "merge_mappings": textwrap.dedent(inspect.getsource(ak._layout.merge_mappings)),
+        "formatter": {
+            name: textwrap.dedent(
+                inspect.getsource(getattr(ak.prettyprint.Formatter, name))
+            )
+            for name in ("_find_formatter_impl", "_format_real", "_format_complex")
+        },
+    }
+
+
+def apply_python_patch(ak, kind, path):
+    definitions = json.loads(path.read_text())
+    if kind == "mappings":
+        namespace = {}
+        exec(definitions["merge_mappings"], ak._layout.__dict__, namespace)
+        ak._layout.merge_mappings = namespace["merge_mappings"]
+        assert ak._layout.merge_mappings([{"x": 1}]) == {"x": 1}
+    elif kind == "formatter":
+        import numpy as np
+
+        values = [np.float64(1.5), np.float64(-3.25), np.complex128(1.5 + 2.5j)]
+        before = [ak.prettyprint.Formatter()(value) for value in values]
+        for name, source in definitions["formatter"].items():
+            namespace = {}
+            exec(source, ak.prettyprint.__dict__, namespace)
+            setattr(ak.prettyprint.Formatter, name, namespace[name])
+        assert [ak.prettyprint.Formatter()(value) for value in values] == before
+    else:
+        raise ValueError(f"Unknown diagnostic patch {kind}")
+
+
 def worker(args):
     import awkward as ak
 
     if args.mode == "environment":
         return environment(ak)
+    if args.mode == "definitions":
+        return baseline_definitions(ak)
+    if getattr(args, "patch_source", None):
+        apply_python_patch(ak, args.patch_kind, args.patch_source)
     if args.mode == "original_timing":
         from .measure import worker as benchmark_worker
 
@@ -251,7 +294,7 @@ def worker(args):
         return {"samples_ns": samples, "median_ns": statistics.median(samples)}
 
 
-def invoke(python, case, size, mode, output, *, warmups=3, iterations=100):
+def invoke(python, case, size, mode, output, *, warmups=3, iterations=100, patch=None):
     command = [
         python,
         "-m",
@@ -270,6 +313,8 @@ def invoke(python, case, size, mode, output, *, warmups=3, iterations=100):
         "--output",
         str(output),
     ]
+    if patch is not None:
+        command.extend(["--patch-kind", patch[0], "--patch-source", str(patch[1])])
     process = subprocess.run(
         command,
         check=True,
@@ -333,7 +378,8 @@ def collect(args):
             save()
         for index, python in enumerate(args.python):
             for case in PUBLIC:
-                path = args.output / f"{index}-{case}-{size}.pstats"
+                digest = hashlib.sha256(case.encode()).hexdigest()[:12]
+                path = args.output / f"{index}-{digest}-{case}-{size}.pstats"
                 result = invoke(
                     python, case, size, "profile", path, iterations=iterations
                 )
@@ -432,7 +478,8 @@ def collect_remaining(args):
                         )
                     )
             for index, python in enumerate(args.python):
-                path = args.output / f"remaining-{index}-{case}-{size}.pstats"
+                digest = hashlib.sha256(case.encode()).hexdigest()[:12]
+                path = args.output / f"remaining-{index}-{digest}-{case}-{size}.pstats"
                 result = invoke(
                     python, case, size, "case_profile", path, iterations=100
                 )
@@ -444,6 +491,66 @@ def collect_remaining(args):
     return 0
 
 
+def collect_python_changes(args):
+    args.output.mkdir(parents=True, exist_ok=True)
+    output = args.output / "python-changes.json"
+    definitions = invoke(args.python[0], "ak.Array", 32, "definitions", output)
+    source = args.output / "python-baseline-definitions.json"
+    source.write_text(json.dumps(definitions, indent=2) + "\n")
+    report = {
+        "measurements": [],
+        "baseline_sources": source.name,
+        "method": {
+            "timing_fresh_processes": 5,
+            "timed_calls_per_process": 200,
+            "warmups": 3,
+            "changes_applied_only_to_candidate": True,
+        },
+    }
+    cases = {
+        "mappings": (
+            "ak.without_named_axis",
+            "ak.with_named_axis",
+            "ak.ravel",
+            "ak.without_parameters",
+        ),
+        "formatter": ("ak.Record.show",),
+    }
+    for kind, workloads in cases.items():
+        for size in args.sizes:
+            for case in workloads:
+                for trial in range(5):
+                    for variant in (
+                        ("original", "restored")
+                        if trial % 2 == 0
+                        else ("restored", "original")
+                    ):
+                        result = invoke(
+                            args.python[1],
+                            case,
+                            size,
+                            "original_timing",
+                            output,
+                            iterations=200,
+                            patch=(kind, source) if variant == "restored" else None,
+                        )
+                        report["measurements"].append(
+                            dict(
+                                kind=kind,
+                                case=case,
+                                size=size,
+                                variant=variant,
+                                trial=trial,
+                                result=result,
+                            )
+                        )
+                output.write_text(json.dumps(report, indent=2) + "\n")
+                print(
+                    f"Measured {kind} restoration for {case} at {size} rows", flush=True
+                )
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--python", action="append", default=[])
@@ -451,6 +558,9 @@ def main():
     parser.add_argument("--sizes", type=int, nargs="+", default=[1024, 32768])
     parser.add_argument("--worker", action="store_true")
     parser.add_argument("--remaining", action="store_true")
+    parser.add_argument("--python-changes", action="store_true")
+    parser.add_argument("--patch-kind")
+    parser.add_argument("--patch-source", type=Path)
     parser.add_argument("--case", default="ak.Array")
     parser.add_argument("--size", type=int, default=1024)
     parser.add_argument("--mode", default="timing")
@@ -464,6 +574,8 @@ def main():
         parser.error(
             "provide exactly two --python interpreters, baseline then candidate"
         )
+    if args.python_changes:
+        return collect_python_changes(args)
     return collect_remaining(args) if args.remaining else collect(args)
 
 
