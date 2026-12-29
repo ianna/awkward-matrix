@@ -132,3 +132,29 @@ def test_release_runner_accepts_single_release(monkeypatch, tmp_path):
     assert selected[0].releases == ["2.15.0"]
     assert selected[0].include_main is False
     assert selected[0].profile == "full"
+
+
+def test_environment_uses_selected_numpy_pin(monkeypatch, tmp_path):
+    from benchmarks.highlevel import run as runner
+
+    commands = []
+    monkeypatch.setattr(runner.subprocess, "run", lambda command, **_: commands.append(command))
+    runner.create_environment(tmp_path / "new", "awkward==2.16.0", numpy_version="2.2.6")
+    assert "numpy==2.2.6" in commands[-1]
+    assert "numpy==1.26.4" not in commands[-1]
+    runner.create_environment(tmp_path / "old", "awkward==2.6.0")
+    assert "numpy==1.26.4" in commands[-1]
+
+
+def test_release_comparison_uses_matching_numpy():
+    from benchmarks.highlevel.run import numpy_pins
+
+    assert numpy_pins(["2.15.0", "2.16.0"]) == {
+        "2.15.0": "2.2.6", "2.16.0": "2.2.6"
+    }
+    assert numpy_pins(["2.14.0", "2.15.0"]) == {
+        "2.14.0": "1.26.4", "2.15.0": "1.26.4"
+    }
+    assert numpy_pins(["2.6.0", "2.15.0", "2.16.0"]) == {
+        "2.6.0": "1.26.4", "2.15.0": "2.2.6", "2.16.0": "2.2.6"
+    }

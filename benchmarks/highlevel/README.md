@@ -124,7 +124,12 @@ size, and metric, then switch between improved and degraded operations. The
 table ranks the largest changes first and defaults to a 5% minimum absolute
 change. Select a row to open that operation and fixture size in the plots.
 
-The saved comparison covers 2.6.0, the first release of each minor version from
+The notebook opens the paired 2.15.0 and 2.16.0 CI comparison by default.
+Both releases use NumPy 2.2.6 and matching dependency versions on the same runner.
+Choose **Saved benchmark run** to open the historical results, or upload another
+measurement JSON file.
+
+The historical saved comparison covers 2.6.0, the first release of each minor version from
 2.8 through 2.15, and 2.9.1 at all three fixture sizes. It uses 2.14.0 as the
 default baseline.
 Awkward 2.6.0 requires the NumPy 1.x environment used for its measurements.
@@ -143,8 +148,10 @@ and measures them sequentially on one machine. If selected, it clones
 `scikit-hep/awkward` at `main`, builds the Python and native packages from the
 same checkout, and records the exact commit in the results. Local source
 builds require Git and a C++ compiler. The default dependency set uses
-NumPy 1.26.4 to support Awkward 2.6.0 and records the resolved versions for
-each target. Cases that require other optional dependencies remain visible
+NumPy 1.26.4 for older release comparisons. When a selected release requires
+NumPy 2 (2.16.0 onward), compatible releases in the same run use NumPy 2.2.6.
+Awkward 2.6 retains NumPy 1.26.4, and cross-environment percentages remain
+unavailable. The runner records the resolved versions for each target. Cases that require other optional dependencies remain visible
 as unavailable.
 
 ```bash
@@ -165,3 +172,29 @@ table is compact. Download the artifact for all rows in `comparisons.csv`, the
 raw JSON, comparison HTML, and run log. The CSV includes absolute medians and
 observed ranges for each target. Percentages are observed changes. CI and
 local results are separate runs and can differ in hardware and RSS method.
+
+
+## Profile the 2.15.0 to 2.16.0 runtime flags
+
+The [saved diagnosis](../../results/highlevel/profile-2.15.0-2.16.0/report.html)
+includes all 25 original medium-size runtime flags, longer retests for the
+remaining 22 operations, controlled native and Python experiments, merged PR
+attribution, and cold versus warmed RSS. Raw timing samples, pstats files,
+resident-page probes, exact diagnostic patches, and build logs are saved with
+that report.
+
+In **High-level Awkward benchmarks**, enable **diagnose_regressions** and select
+**all** for **diagnostic_stage** to reproduce the investigation on Linux.
+Select **native**, **remaining**, or **python** to repeat a focused stage.
+The artifact contains fresh outputs from that run. The native experiments
+build temporary 2.16.0 variants on finite numeric fixtures and validate their
+outputs before timing. The Python experiments restore selected 2.15.0 helpers
+inside isolated worker processes. These experiments identify costs introduced
+by correctness changes. Production optimizations must preserve those fixes.
+
+Regenerate the saved HTML report and attribution CSV from the downloaded data:
+
+```bash
+python -m benchmarks.highlevel.profile_report \
+  results/highlevel/profile-2.15.0-2.16.0
+```

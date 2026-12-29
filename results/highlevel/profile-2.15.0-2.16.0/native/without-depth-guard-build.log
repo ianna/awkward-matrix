@@ -1,0 +1,8 @@
+Using Python 3.12.16 environment at: /tmp/profile-2.16.0
+Resolved 1 package in 1ms
+   Building awkward-cpp @ file:///home/runner/work/awkward-matrix/awkward-matrix/native-source/awkward-cpp
+      Built awkward-cpp @ file:///home/runner/work/awkward-matrix/awkward-matrix/native-source/awkward-cpp
+Prepared 1 package in 14.82s
+Uninstalled 1 package in 1ms
+Installed 1 package in 0.99ms
+ ~ awkward-cpp==60 (from file:///home/runner/work/awkward-matrix/awkward-matrix/native-source/awkward-cpp)

@@ -3,6 +3,15 @@ name: High-level Awkward benchmarks
 on:
   workflow_dispatch:
     inputs:
+      diagnose_regressions:
+        description: Profile 2.15/2.16 construction, JSON serialization, and cold/warm RSS
+        type: boolean
+        default: false
+      diagnostic_stage:
+        description: Diagnostic stage to execute
+        type: choice
+        options: [all, native, remaining, python]
+        default: all
       releases:
         description: Comma-separated PyPI releases
         type: string
@@ -26,6 +35,7 @@ permissions:
 
 jobs:
   benchmark:
+    if: ${{ !inputs.diagnose_regressions }}
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
@@ -72,3 +82,85 @@ jobs:
               printf '\n[Download the full results artifact](%s)\n' "$ARTIFACT_URL"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  profile:
+    if: ${{ inputs.diagnose_regressions }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.69.0
+          locked: true
+      - name: Prepare matching release environments
+        run: |
+          mkdir -p results/highlevel/profile-ci
+          pixi run --locked python - <<'PY'
+          from pathlib import Path
+          from benchmarks.highlevel.run import create_environment
+          for version in ('2.15.0', '2.16.0'):
+              create_environment(Path('/tmp') / ('profile-' + version),
+                                 'awkward==' + version, numpy_version='2.2.6')
+          PY
+      - name: Profile release wheels and cold versus warm RSS
+        if: ${{ inputs.diagnostic_stage == 'all' }}
+        run: |
+          pixi run --locked python -m benchmarks.highlevel.profile_regressions \
+            --python /tmp/profile-2.15.0/bin/python \
+            --python /tmp/profile-2.16.0/bin/python \
+            --output results/highlevel/profile-ci
+      - name: Attribute Python helper changes
+        if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'python') }}
+        run: |
+          pixi run --locked python -m benchmarks.highlevel.profile_regressions \
+            --python /tmp/profile-2.15.0/bin/python \
+            --python /tmp/profile-2.16.0/bin/python --python-changes \
+            --output results/highlevel/profile-ci
+      - name: Profile remaining runtime flags
+        if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'remaining') }}
+        run: |
+          pixi run --locked python -m benchmarks.highlevel.profile_regressions \
+            --python /tmp/profile-2.15.0/bin/python \
+            --python /tmp/profile-2.16.0/bin/python --remaining \
+            --output results/highlevel/profile-ci
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'native') }}
+        with:
+          repository: scikit-hep/awkward
+          ref: v2.16.0
+          path: native-source
+          submodules: true
+          persist-credentials: false
+      - name: Prepare fixed native build dependencies
+        if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'native') }}
+        run: |
+          pixi run --locked uv pip install --python /tmp/profile-2.16.0/bin/python \
+            'pybind11==3.0.1' 'scikit-build-core==1.0.0' 'cmake>=3.29' ninja pyyaml
+          pixi run --locked uv pip freeze --python /tmp/profile-2.16.0/bin/python \
+            > results/highlevel/profile-ci/native-build-environment.txt
+      - name: Attribute native builder checks with controlled builds
+        if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'native') }}
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: '2'
+        run: |
+          export PATH="/tmp/profile-2.16.0/bin:$PATH"
+          pixi run --locked python -m benchmarks.highlevel.profile_native_builder \
+            --source native-source --python /tmp/profile-2.16.0/bin/python \
+            --output results/highlevel/profile-ci/native
+      - name: Save diagnosis report
+        if: ${{ inputs.diagnostic_stage == 'all' }}
+        run: |
+          cp results/highlevel/profile-2.15.0-2.16.0/merged-pr-attribution.json \
+            results/highlevel/profile-ci/
+          pixi run --locked python -m benchmarks.highlevel.profile_report \
+            results/highlevel/profile-ci
+      - name: Upload profiling results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-profiles-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/highlevel/profile-ci/
+          retention-days: 90

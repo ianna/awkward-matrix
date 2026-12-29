@@ -1,0 +1,53 @@
+{
+  "source_repository": "scikit-hep/awkward",
+  "release_range": [
+    "v2.15.0",
+    "v2.16.0"
+  ],
+  "pull_requests": [
+    {
+      "number": 4392,
+      "title": "fix: ak.from_iter of np.clongdouble, 0-d arrays, and np.void scalars",
+      "url": "https://github.com/scikit-hep/awkward/pull/4392",
+      "merged": true,
+      "merged_at": "2026-11-12T18:22:21Z",
+      "merge_commit_sha": "7c754eeb8c1c6b3d61b6f6e6067852a87669157b",
+      "base_sha": "7c9aeeaef32261a9211927915cde97def7276da2",
+      "head_sha": "97d1c4d324ef0917a07c2bb5b1627597d3b93710"
+    },
+    {
+      "number": 4624,
+      "title": "fix: keep surrogate-escaped bytes unescaped in `ak.to_json` output so that `ak.from_json` reads them.",
+      "url": "https://github.com/scikit-hep/awkward/pull/4624",
+      "merged": true,
+      "merged_at": "2026-12-18T00:25:58Z",
+      "merge_commit_sha": "7c4ae211e0d28bc0a256b89b8cac2592bf50eb46",
+      "base_sha": "b4cd79d6a0251bc250fc327fbfca4dad1c4f2955",
+      "head_sha": "b0d7d44348289b88423e029667fb28bf5efff8e2"
+    },
+    {
+      "number": 4616,
+      "title": "perf: don't copy mappings in `merge_mappings` when they are all the same object.",
+      "url": "https://github.com/scikit-hep/awkward/pull/4616",
+      "merged": true,
+      "merged_at": "2026-12-22T21:08:41Z",
+      "merge_commit_sha": "452795cb76c16ae0e765a40182d8a0ed8dec9dbe",
+      "base_sha": "9968fd38723d2d7af0508a55ab61664d73264dfa",
+      "head_sha": "7ec2bc4e09f35e768701d7c8caa5092e37ef9410"
+    },
+    {
+      "number": 4619,
+      "title": "fix: avoid reference cycles from `Formatter` and caught errors.",
+      "url": "https://github.com/scikit-hep/awkward/pull/4619",
+      "merged": true,
+      "merged_at": "2026-12-22T21:07:47Z",
+      "merge_commit_sha": "8f77aa30565ce359dd6d353d079b57175410a47c",
+      "base_sha": "9968fd38723d2d7af0508a55ab61664d73264dfa",
+      "head_sha": "db290cc8257cdc9adfebfba53b683cd75694c734"
+    }
+  ],
+  "base_release_commit": "1226342807076670e61a7b6c3d486cb3efb598f2",
+  "candidate_release_commit": "0df7458b4e95510e50df59f66111015135c0c3c3",
+  "comparison_url": "https://github.com/scikit-hep/awkward/compare/v2.15.0...v2.16.0",
+  "all_listed_merge_commits_in_release_range": true
+}

@@ -24,8 +24,10 @@ results. Benchmark tooling alone does not establish a speedup or backend parity.
 [![Open in Marimo](https://marimo.io/molab-shield.svg)](https://molab.marimo.io/github/ianna/awkward-matrix/blob/main/benchmarks/highlevel/notebook.py/wasm)
 
 Open the [Marimo notebook](benchmarks/highlevel/notebook.py) to compare runtime
-and peak RSS across ten Awkward releases. The saved run includes small (32),
-medium (1,024), and large (32,768) fixture sizes.
+and peak RSS for Awkward 2.15.0 and 2.16.0. Both releases are measured together
+in CI with NumPy 2.2.6 at small (32), medium (1,024), and large (32,768) fixture
+sizes. The **Saved benchmark run** selector also opens the historical comparison
+across ten releases.
 
 To run the notebook locally, install [Pixi](https://pixi.sh) and run this
 command from the repository root.
@@ -40,10 +42,19 @@ or degraded between consecutive releases. Select a ranked function to see its
 plots, and click a release label on either plot to open its release notes.
 Use **Open measurement JSON** to explore another run.
 
-Browse the [saved HTML comparison](results/highlevel/2.6.0-2.15.0/comparison.html)
-or [download the measurement JSON](results/highlevel/2.6.0-2.15.0/measurements.json).
+Browse the [2.15.0 versus 2.16.0 HTML comparison](results/highlevel/2.15.0-2.16.0/comparison.html),
+[download the measurement JSON](results/highlevel/2.15.0-2.16.0/measurements.json),
+or inspect [all comparison rows as CSV](results/highlevel/2.15.0-2.16.0/comparisons.csv).
+The [paired CI run](https://github.com/ianna/awkward-matrix/actions/runs/52284052364)
+records the source revision, logs, and downloadable artifact.
+The [historical comparison](results/highlevel/2.6.0-2.15.0/comparison.html) remains
+available in the notebook selector.
 The [benchmark instructions](benchmarks/highlevel/README.md) explain the coverage
 checks, measurement method, and how to reproduce a run.
+
+The [2.15.0 to 2.16.0 regression diagnosis](results/highlevel/profile-2.15.0-2.16.0/report.html)
+includes profiling of all 25 original runtime flags, controlled experiments
+attributing costs to merged PRs, and cold versus warmed RSS measurements.
 
 ## Run release benchmarks on demand
 

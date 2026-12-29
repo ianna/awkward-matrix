@@ -1,0 +1,11 @@
+--- original/content.cpp
++++ without-depth-guard/content.cpp
+@@ -123,7 +123,7 @@
+ 
+ void
+ builder_fromiter(ak::ArrayBuilder& self, const py::handle& obj) {
+-  builder_fromiter_depth_guard guard;
++  // Diagnostic bounded-fixture experiment: depth guard omitted.
+   if (obj.is(py::none())) {
+     self.null();
+   }
