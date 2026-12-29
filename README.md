@@ -52,6 +52,10 @@ available in the notebook selector.
 The [benchmark instructions](benchmarks/highlevel/README.md) explain the coverage
 checks, measurement method, and how to reproduce a run.
 
+The [2.15.0 to 2.16.0 regression diagnosis](results/highlevel/profile-2.15.0-2.16.0/report.html)
+includes profiling of all 25 original runtime flags, controlled experiments
+attributing costs to merged PRs, and cold versus warmed RSS measurements.
+
 ## Run release benchmarks on demand
 
 For a complete release run, select **Full Awkward release benchmarks** in

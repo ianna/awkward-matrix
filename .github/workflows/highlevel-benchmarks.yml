@@ -97,7 +97,7 @@ jobs:
           locked: true
       - name: Prepare matching release environments
         run: |
-          mkdir -p results/highlevel/profile-2.15.0-2.16.0
+          mkdir -p results/highlevel/profile-ci
           pixi run --locked python - <<'PY'
           from pathlib import Path
           from benchmarks.highlevel.run import create_environment
@@ -111,21 +111,21 @@ jobs:
           pixi run --locked python -m benchmarks.highlevel.profile_regressions \
             --python /tmp/profile-2.15.0/bin/python \
             --python /tmp/profile-2.16.0/bin/python \
-            --output results/highlevel/profile-2.15.0-2.16.0
+            --output results/highlevel/profile-ci
       - name: Attribute Python helper changes
         if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'python') }}
         run: |
           pixi run --locked python -m benchmarks.highlevel.profile_regressions \
             --python /tmp/profile-2.15.0/bin/python \
             --python /tmp/profile-2.16.0/bin/python --python-changes \
-            --output results/highlevel/profile-2.15.0-2.16.0
+            --output results/highlevel/profile-ci
       - name: Profile remaining runtime flags
         if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'remaining') }}
         run: |
           pixi run --locked python -m benchmarks.highlevel.profile_regressions \
             --python /tmp/profile-2.15.0/bin/python \
             --python /tmp/profile-2.16.0/bin/python --remaining \
-            --output results/highlevel/profile-2.15.0-2.16.0
+            --output results/highlevel/profile-ci
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'native') }}
         with:
@@ -140,7 +140,7 @@ jobs:
           pixi run --locked uv pip install --python /tmp/profile-2.16.0/bin/python \
             'pybind11==3.0.1' 'scikit-build-core==1.0.0' 'cmake>=3.29' ninja pyyaml
           pixi run --locked uv pip freeze --python /tmp/profile-2.16.0/bin/python \
-            > results/highlevel/profile-2.15.0-2.16.0/native-build-environment.txt
+            > results/highlevel/profile-ci/native-build-environment.txt
       - name: Attribute native builder checks with controlled builds
         if: ${{ (inputs.diagnostic_stage == 'all' || inputs.diagnostic_stage == 'native') }}
         env:
@@ -149,11 +149,18 @@ jobs:
           export PATH="/tmp/profile-2.16.0/bin:$PATH"
           pixi run --locked python -m benchmarks.highlevel.profile_native_builder \
             --source native-source --python /tmp/profile-2.16.0/bin/python \
-            --output results/highlevel/profile-2.15.0-2.16.0/native
+            --output results/highlevel/profile-ci/native
+      - name: Save diagnosis report
+        if: ${{ inputs.diagnostic_stage == 'all' }}
+        run: |
+          cp results/highlevel/profile-2.15.0-2.16.0/merged-pr-attribution.json \
+            results/highlevel/profile-ci/
+          pixi run --locked python -m benchmarks.highlevel.profile_report \
+            results/highlevel/profile-ci
       - name: Upload profiling results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-profiles-${{ github.run_id }}-${{ github.run_attempt }}
-          path: results/highlevel/profile-2.15.0-2.16.0/
+          path: results/highlevel/profile-ci/
           retention-days: 90

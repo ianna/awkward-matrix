@@ -41,3 +41,18 @@ Rss:                 100 kB
             "Private_Dirty": 8 * 1024,
         }
     }
+
+
+def test_function_fingerprint_ignores_locations_and_docstrings(tmp_path):
+    sources = [
+        'def f():\n    "old documentation"\n    return 1\n',
+        '\n\ndef f():\n    "new documentation"\n    return 1\n',
+        "def f():\n    return 2\n",
+    ]
+    hashes = []
+    for i, source in enumerate(sources):
+        path = tmp_path / f"source_{i}.py"
+        path.write_text(source)
+        hashes.append(profiles.function_hash(str(path), 3 if i == 1 else 1))
+    assert hashes[0] == hashes[1]
+    assert hashes[0] != hashes[2]

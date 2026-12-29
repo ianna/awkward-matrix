@@ -1,0 +1,20 @@
+--- original/content.cpp
++++ without-both/content.cpp
+@@ -123,7 +123,7 @@
+ 
+ void
+ builder_fromiter(ak::ArrayBuilder& self, const py::handle& obj) {
+-  builder_fromiter_depth_guard guard;
++  // Diagnostic bounded-fixture experiment: depth guard omitted.
+   if (obj.is(py::none())) {
+     self.null();
+   }
+@@ -170,7 +170,7 @@
+     self.endrecord();
+   }
+   // np.void is iterable, so it goes before the iterable branch.
+-  else if (PyObject_TypeCheck(obj.ptr(), builder_fromiter_numpy_void())) {
++  else if (false) {
+     py::object names = obj.attr("dtype").attr("names");
+     if (names.is_none()) {
+       self.bytestring(obj.attr("tolist")().cast<std::string>());

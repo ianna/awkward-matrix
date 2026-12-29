@@ -172,3 +172,29 @@ table is compact. Download the artifact for all rows in `comparisons.csv`, the
 raw JSON, comparison HTML, and run log. The CSV includes absolute medians and
 observed ranges for each target. Percentages are observed changes. CI and
 local results are separate runs and can differ in hardware and RSS method.
+
+
+## Profile the 2.15.0 to 2.16.0 runtime flags
+
+The [saved diagnosis](../../results/highlevel/profile-2.15.0-2.16.0/report.html)
+includes all 25 original medium-size runtime flags, longer retests for the
+remaining 22 operations, controlled native and Python experiments, merged PR
+attribution, and cold versus warmed RSS. Raw timing samples, pstats files,
+resident-page probes, exact diagnostic patches, and build logs are saved with
+that report.
+
+In **High-level Awkward benchmarks**, enable **diagnose_regressions** and select
+**all** for **diagnostic_stage** to reproduce the investigation on Linux.
+Select **native**, **remaining**, or **python** to repeat a focused stage.
+The artifact contains fresh outputs from that run. The native experiments
+build temporary 2.16.0 variants on finite numeric fixtures and validate their
+outputs before timing. The Python experiments restore selected 2.15.0 helpers
+inside isolated worker processes. These experiments identify costs introduced
+by correctness changes. Production optimizations must preserve those fixes.
+
+Regenerate the saved HTML report and attribution CSV from the downloaded data:
+
+```bash
+python -m benchmarks.highlevel.profile_report \
+  results/highlevel/profile-2.15.0-2.16.0
+```
