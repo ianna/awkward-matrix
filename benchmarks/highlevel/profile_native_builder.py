@@ -85,20 +85,7 @@ def main():
                     env={**os.environ, "CMAKE_BUILD_PARALLEL_LEVEL": "2"},
                 )
             # Validate conversion in each modified build before timing it.
-            subprocess.run(
-                [
-                    args.python,
-                    "-c",
-                    "import awkward as ak; from awkward_cpp.lib import _ext; "
-                    "rows=[[float((i+j)%11) for j in range(i%5+2)] for i in range(32768)]; "
-                    "b=_ext.ArrayBuilder(initial=1024,resize=8); b.fromiter(rows); "
-                    "form,length,buffers=b.to_buffers(); "
-                    "assert ak.from_buffers(form,length,buffers).to_list()==rows; "
-                    "assert ak.Array(rows).to_list()==rows; "
-                    "assert ak.from_iter(rows).to_list()==rows",
-                ],
-                check=True,
-            )
+            invoke(args.python, "native.fromiter", 32768, "validate", output)
             for size in (1024, 32768):
                 for case in ("ak.Array", "ak.from_iter", "native.fromiter"):
                     for trial in range(5):

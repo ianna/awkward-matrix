@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import ast
+import csv
+import hashlib
 import json
 import os
 import statistics
@@ -10,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from functools import cache
 from pathlib import Path
 
 from .cases import CASES, Fixtures
@@ -132,11 +136,47 @@ def mappings():
     return found
 
 
+@cache
+def source_hashes(file):
+    if not file.endswith(".py") or not Path(file).is_file():
+        return {}
+    tree = ast.parse(Path(file).read_text())
+    functions = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    for node in functions:
+        if (
+            node.body
+            and isinstance(node.body[0], ast.Expr)
+            and isinstance(node.body[0].value, ast.Constant)
+            and isinstance(node.body[0].value.value, str)
+        ):
+            node.body = node.body[1:]
+    hashes = {}
+    for node in functions:
+        digest = hashlib.sha256(ast.dump(node).encode()).hexdigest()
+        start = min([node.lineno, *[item.lineno for item in node.decorator_list]])
+        hashes[node.lineno] = hashes[start] = digest
+    return hashes
+
+
+def function_hash(file, line):
+    return source_hashes(file).get(line)
+
+
 def worker(args):
     import awkward as ak
 
     if args.mode == "environment":
         return environment(ak)
+    if args.mode == "original_timing":
+        from .measure import worker as benchmark_worker
+
+        return benchmark_worker(
+            ak, args.case, args.size, "timing", args.warmups, args.iterations
+        )
     with tempfile.TemporaryDirectory() as temporary:
         fixtures = Fixtures(ak, args.size, Path(temporary))
 
@@ -150,6 +190,14 @@ def worker(args):
             result = run()
             del result
             run = prepare()
+        if args.mode == "validate":
+            builder = run()
+            form, length, buffers = builder.to_buffers()
+            # fromiter appends the entire iterable as one builder value.
+            assert ak.from_buffers(form, length, buffers)[0].to_list() == fixtures.rows
+            assert ak.Array(fixtures.rows).to_list() == fixtures.rows
+            assert ak.from_iter(fixtures.rows).to_list() == fixtures.rows
+            return {"status": "passed"}
         if args.mode == "memory":
             return memory_sample(run)
         if args.mode == "mappings":
@@ -158,16 +206,18 @@ def worker(args):
             after = mappings()
             del result
             return {"before": before, "after": after}
-        if args.mode == "profile":
+        if args.mode in ("profile", "case_profile"):
             import cProfile
             import pstats
 
             profiler = cProfile.Profile()
-            profiler.enable()
             for _ in range(args.iterations):
+                if args.mode == "case_profile":
+                    run = prepare()
+                profiler.enable()
                 result = run()
+                profiler.disable()
                 del result
-            profiler.disable()
             profiler.dump_stats(str(args.output))
             stats = pstats.Stats(profiler)
             rows = []
@@ -183,6 +233,7 @@ def worker(args):
                         "file": file.split("site-packages/")[-1],
                         "line": line,
                         "function": name,
+                        "source_sha256": function_hash(file, line),
                         "calls": calls,
                         "primitive_calls": primitive,
                         "self_us_per_call": own * 1e6 / args.iterations,
@@ -330,12 +381,76 @@ def collect(args):
     return 0
 
 
+def collect_remaining(args):
+    args.output.mkdir(parents=True, exist_ok=True)
+    table = Path("results/highlevel/2.15.0-2.16.0/comparisons.csv")
+    with table.open() as stream:
+        selected = [
+            row["api"]
+            for row in csv.DictReader(stream)
+            if row["metric"] == "Runtime"
+            and row["fixture_rows"] == "1024"
+            and row["classification"] == "Degraded"
+            and row["api"] not in PUBLIC
+        ]
+    report = {
+        "environments": [],
+        "timing": [],
+        "profiles": [],
+        "method": {
+            "sizes": args.sizes,
+            "timing_fresh_processes": 5,
+            "timed_calls_per_process": 200,
+            "warmups": 3,
+            "case_rebound_outside_each_timed_call": True,
+        },
+    }
+    output = args.output / "remaining.json"
+    for python in args.python:
+        report["environments"].append(
+            invoke(python, "ak.Array", 32, "environment", output)
+        )
+    for size in args.sizes:
+        for case in selected:
+            for trial in range(5):
+                for index in (0, 1) if trial % 2 == 0 else (1, 0):
+                    result = invoke(
+                        args.python[index],
+                        case,
+                        size,
+                        "original_timing",
+                        output,
+                        iterations=200,
+                    )
+                    report["timing"].append(
+                        dict(
+                            release=index,
+                            case=case,
+                            size=size,
+                            trial=trial,
+                            result=result,
+                        )
+                    )
+            for index, python in enumerate(args.python):
+                path = args.output / f"remaining-{index}-{case}-{size}.pstats"
+                result = invoke(
+                    python, case, size, "case_profile", path, iterations=100
+                )
+                report["profiles"].append(
+                    dict(release=index, case=case, size=size, result=result)
+                )
+            output.write_text(json.dumps(report, indent=2) + "\n")
+            print(f"Profiled {case} at {size} rows", flush=True)
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--python", action="append", default=[])
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--sizes", type=int, nargs="+", default=[1024, 32768])
     parser.add_argument("--worker", action="store_true")
+    parser.add_argument("--remaining", action="store_true")
     parser.add_argument("--case", default="ak.Array")
     parser.add_argument("--size", type=int, default=1024)
     parser.add_argument("--mode", default="timing")
@@ -349,7 +464,7 @@ def main():
         parser.error(
             "provide exactly two --python interpreters, baseline then candidate"
         )
-    return collect(args)
+    return collect_remaining(args) if args.remaining else collect(args)
 
 
 if __name__ == "__main__":

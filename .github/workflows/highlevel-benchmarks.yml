@@ -7,6 +7,11 @@ on:
         description: Profile 2.15/2.16 construction, JSON serialization, and cold/warm RSS
         type: boolean
         default: false
+      diagnostic_stage:
+        description: Diagnostic stage to execute
+        type: choice
+        options: [all, native, remaining]
+        default: all
       releases:
         description: Comma-separated PyPI releases
         type: string
@@ -92,6 +97,7 @@ jobs:
           locked: true
       - name: Prepare matching release environments
         run: |
+          mkdir -p results/highlevel/profile-2.15.0-2.16.0
           pixi run --locked python - <<'PY'
           from pathlib import Path
           from benchmarks.highlevel.run import create_environment
@@ -100,12 +106,21 @@ jobs:
                                  'awkward==' + version, numpy_version='2.2.6')
           PY
       - name: Profile release wheels and cold versus warm RSS
+        if: ${{ inputs.diagnostic_stage == 'all' }}
         run: |
           pixi run --locked python -m benchmarks.highlevel.profile_regressions \
             --python /tmp/profile-2.15.0/bin/python \
             --python /tmp/profile-2.16.0/bin/python \
             --output results/highlevel/profile-2.15.0-2.16.0
+      - name: Profile remaining runtime flags
+        if: ${{ inputs.diagnostic_stage == 'remaining' }}
+        run: |
+          pixi run --locked python -m benchmarks.highlevel.profile_regressions \
+            --python /tmp/profile-2.15.0/bin/python \
+            --python /tmp/profile-2.16.0/bin/python --remaining \
+            --output results/highlevel/profile-2.15.0-2.16.0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: ${{ inputs.diagnostic_stage != 'remaining' }}
         with:
           repository: scikit-hep/awkward
           ref: v2.16.0
@@ -113,12 +128,14 @@ jobs:
           submodules: true
           persist-credentials: false
       - name: Prepare fixed native build dependencies
+        if: ${{ inputs.diagnostic_stage != 'remaining' }}
         run: |
           pixi run --locked uv pip install --python /tmp/profile-2.16.0/bin/python \
             'pybind11==3.0.1' 'scikit-build-core==0.11.6' 'cmake>=3.29' ninja pyyaml
           pixi run --locked uv pip freeze --python /tmp/profile-2.16.0/bin/python \
             > results/highlevel/profile-2.15.0-2.16.0/native-build-environment.txt
       - name: Attribute native builder checks with controlled builds
+        if: ${{ inputs.diagnostic_stage != 'remaining' }}
         env:
           CMAKE_BUILD_PARALLEL_LEVEL: '2'
         run: |
