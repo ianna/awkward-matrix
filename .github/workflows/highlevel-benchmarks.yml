@@ -131,7 +131,7 @@ jobs:
         if: ${{ inputs.diagnostic_stage != 'remaining' }}
         run: |
           pixi run --locked uv pip install --python /tmp/profile-2.16.0/bin/python \
-            'pybind11==3.0.1' 'scikit-build-core==0.11.6' 'cmake>=3.29' ninja pyyaml
+            'pybind11==3.0.1' 'scikit-build-core==1.0.0' 'cmake>=3.29' ninja pyyaml
           pixi run --locked uv pip freeze --python /tmp/profile-2.16.0/bin/python \
             > results/highlevel/profile-2.15.0-2.16.0/native-build-environment.txt
       - name: Attribute native builder checks with controlled builds
